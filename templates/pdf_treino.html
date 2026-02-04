@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page { size: A4; margin: 2cm; }
+        body { font-family: Helvetica, sans-serif; font-size: 10pt; color: #333; }
+        
+        /* HEADER */
+        .header { text-align: center; border-bottom: 2px solid #d4af37; padding-bottom: 10px; margin-bottom: 20px; }
+        .title { font-size: 20pt; font-weight: bold; text-transform: uppercase; }
+        .subtitle { font-size: 10pt; color: #d4af37; text-transform: uppercase; }
+
+        /* TABELA INFO */
+        .info-table { width: 100%; margin-bottom: 20px; border: 1px solid #ccc; background-color: #f5f5f5; }
+        .info-cell { padding: 8px; }
+        .label { font-size: 8pt; color: #666; text-transform: uppercase; }
+        .value { font-size: 11pt; font-weight: bold; }
+
+        /* CRONOGRAMA IA (NOVO) */
+        .ai-box { 
+            border: 1px solid #d4af37; 
+            background-color: #fffdf5; 
+            padding: 15px; 
+            margin-bottom: 20px; 
+            border-radius: 5px;
+        }
+        .section-title { font-weight: bold; margin-bottom: 10px; font-size: 12pt; text-transform: uppercase; color: #000; }
+
+        /* TABELA DADOS */
+        .data-table { width: 100%; border-collapse: collapse; }
+        .data-table th { background-color: #000; color: #d4af37; font-weight: bold; padding: 8px; text-align: left; }
+        .data-table td { padding: 8px; border-bottom: 1px solid #ccc; }
+        .row-odd { background-color: #f0f0f0; }
+        .row-even { background-color: #fff; }
+        
+        .footer { position: fixed; bottom: 0; left: 0; right: 0; text-align: center; font-size: 8pt; color: #999; border-top: 1px solid #ccc; padding-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <div class="title">FitPulse Elite</div>
+        <div class="subtitle">Relatório Oficial de Performance</div>
+    </div>
+
+    <table class="info-table">
+        <tr>
+            <td class="info-cell"><div class="label">Atleta</div><div class="value">{{ nome_aluno }}</div></td>
+            <td class="info-cell"><div class="label">Data Emissão</div><div class="value">{{ data_geracao }}</div></td>
+            <td class="info-cell"><div class="label">Plano</div><div class="value">PRO ATHLETE</div></td>
+        </tr>
+    </table>
+
+    {% if lista_cronogramas %}
+    <div class="section-title">⚡ Histórico de Estratégias (IA)</div>
+    
+    {% for item in lista_cronogramas %}
+    <div class="ai-box">
+        <div style="border-bottom: 1px dashed #ccc; padding-bottom: 5px; margin-bottom: 10px; font-size: 8pt; color: #666;">
+            <strong>GERADO EM:</strong> {{ item.data }}
+        </div>
+        {{ item.texto | safe }}
+    </div>
+    <br> {% endfor %}
+    
+    {% endif %}
+
+    <div class="section-title">🏋️ Histórico de Execução</div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th width="30%">Exercício</th>
+                <th width="20%">Grupo</th>
+                <th width="20%">Intensidade</th>
+                <th width="15%">Data</th>
+                <th width="15%">Estado</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for treino in treinos %}
+            <tr class="{{ loop.cycle('row-odd', 'row-even') }}">
+                <td><strong>{{ treino['exercicio'] }}</strong></td>
+                <td>{{ treino['grupo'] }}</td>
+                <td>
+                    {% if 'Alta' in treino['intensidade'] %} <span style="color:#d4af37;">ALTA 🔥</span>
+                    {% else %} {{ treino['intensidade'] }} {% endif %}
+                </td>
+                <td>{{ treino['data_treino'] }}</td>
+                <td>{{ treino['status'] }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="5" style="text-align:center; padding:20px;">Sem registros manuais.</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    <div class="footer">Documento gerado automaticamente pelo sistema FitPulse.</div>
+</body>
+</html>

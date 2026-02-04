@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Assinatura - FitPulse Elite</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&family=Bebas+Neue&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <style>
+        :root { 
+            --primary: #FF6B35; 
+            --bg-dark: #0A0A0A; 
+            --bg-card: #151515; 
+        }
+        
+        body { 
+            background-color: var(--bg-dark); 
+            color: white; 
+            font-family: 'Poppins', sans-serif; 
+            height: 100vh; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            overflow: hidden; /* Evita rolagem desnecessária */
+        }
+        
+        /* Animação de entrada suave */
+        .fade-in { animation: fadeIn 0.8s ease-out; }
+        @keyframes fadeIn { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+
+        .plan-card { 
+            background: var(--bg-card); 
+            border: 2px solid var(--primary); 
+            border-radius: 24px; 
+            padding: 40px; 
+            text-align: center; 
+            max-width: 450px; 
+            width: 100%; 
+            position: relative; 
+            box-shadow: 0 0 60px rgba(255, 107, 53, 0.15);
+        }
+        
+        .title-plan { font-family: 'Bebas Neue'; font-size: 3rem; letter-spacing: 2px; }
+        
+        .price { 
+            font-family: 'Bebas Neue'; 
+            font-size: 4.5rem; 
+            color: white; 
+            line-height: 1; 
+            margin: 10px 0 20px 0; 
+            text-shadow: 0 0 20px rgba(255, 107, 53, 0.5);
+        }
+        .price span { font-size: 1.2rem; color: #888; font-family: 'Poppins'; letter-spacing: 0; }
+        
+        /* Botão Principal (Checkout) */
+        .btn-checkout { 
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%); 
+            color: white; 
+            padding: 18px; 
+            border-radius: 12px; 
+            font-weight: 700; 
+            font-size: 1.1rem;
+            text-transform: uppercase; 
+            letter-spacing: 1px; 
+            border: none; 
+            width: 100%; 
+            transition: 0.3s;
+            text-decoration: none; 
+            display: block; 
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        .btn-checkout:hover { 
+            transform: translateY(-3px) scale(1.02); 
+            box-shadow: 0 15px 35px rgba(255, 107, 53, 0.4); 
+            color: white; 
+        }
+
+        /* Botão Secundário (Já paguei) */
+        .btn-refresh {
+            background: transparent;
+            border: 1px solid #333;
+            color: #888;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            text-decoration: none;
+            display: block;
+            margin-top: 15px;
+            transition: 0.3s;
+        }
+        .btn-refresh:hover { border-color: var(--primary); color: white; background: rgba(255,255,255,0.05); }
+
+        .feature-list { list-style: none; padding: 0; text-align: left; margin: 30px 0; color: #ccc; }
+        .feature-list li { margin-bottom: 12px; display: flex; align-items: center; }
+        .feature-list i { color: var(--primary); margin-right: 10px; font-size: 1.2rem; }
+
+        .lock-icon { font-size: 2.5rem; color: var(--primary); margin-bottom: 15px; display: block; }
+    </style>
+</head>
+<body>
+
+    <div class="container d-flex justify-content-center fade-in">
+        <div class="plan-card">
+            
+            <i class="bi bi-shield-lock-fill lock-icon"></i>
+            
+            <h2 class="title-plan">PRO ATHLETE</h2>
+            <div class="price">R$ 29,90<span>/mês</span></div>
+            
+            <p class="text-white-50 mb-4">Acesso total à Inteligência Artificial.</p>
+            
+            <ul class="feature-list mx-auto" style="max-width: 320px;">
+                <li><i class="bi bi-check-circle-fill"></i> Treinos Ilimitados via IA</li>
+                <li><i class="bi bi-check-circle-fill"></i> Nutrição Vision (Scanner de Prato)</li>
+                <li><i class="bi bi-check-circle-fill"></i> Chat FitCoach 24/7</li>
+                <li><i class="bi bi-check-circle-fill"></i> Exportação PDF Pro</li>
+            </ul>
+
+            <a href="/iniciar_checkout" class="btn-checkout">
+                DESBLOQUEAR AGORA <i class="bi bi-rocket-takeoff-fill ms-2"></i>
+            </a>
+            
+            <a href="/dashboard" class="btn-refresh">
+                <i class="bi bi-arrow-clockwise me-1"></i> Já fiz o pagamento, liberar acesso
+            </a>
+            
+            <div class="mt-4 border-top border-secondary pt-3">
+                <a href="/logout" class="text-secondary small text-decoration-none hover-white">Sair da conta</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

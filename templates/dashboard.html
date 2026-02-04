@@ -1,0 +1,1601 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - FitPulse Elite</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Bebas+Neue&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/showdown/dist/showdown.min.js"></script>
+    
+    <style>
+        :root {
+            /* PALETA FITNESS PREMIUM (DARK) */
+            --primary-1: #FF6B35;
+            --primary-2: #F7931E;
+            --primary-gradient: linear-gradient(135deg, var(--primary-1) 0%, var(--primary-2) 100%);
+            --accent-glow: rgba(255, 107, 53, 0.55);
+
+            --bg-dark: #08090A;
+            --bg-elev-1: #0F1114;
+            --bg-elev-2: #15181D;
+            --bg-card: rgba(21, 24, 29, 0.92);
+            --bg-card-hover: rgba(26, 30, 36, 0.96);
+
+            --text-white: #FFFFFF;
+            --text-muted: rgba(255, 255, 255, 0.72);
+            --text-gray: #9CA3AF;
+
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --border-strong: rgba(255, 255, 255, 0.14);
+
+            --shadow-1: 0 10px 30px rgba(0,0,0,0.45);
+            --shadow-2: 0 22px 70px rgba(0,0,0,0.65);
+
+            --radius-sm: 10px;
+            --radius-md: 14px;
+            --radius-lg: 18px;
+
+            --font-display: 'Bebas Neue', cursive;
+            --font-body: 'Poppins', sans-serif;
+
+            --sidebar-width: 280px;
+            --focus-ring: 0 0 0 3px rgba(255, 107, 53, 0.25);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html, body { height: 100%; overflow: hidden; }
+        body {
+            background: var(--bg-dark);
+            color: var(--text-gray);
+            font-family: var(--font-body);
+            font-weight: 400;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        /* FUNDO COM GLOW + TEXTURA */
+        body::before{
+            content:'';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background:
+              radial-gradient(800px 500px at 15% 10%, rgba(255,107,53,0.10), transparent 55%),
+              radial-gradient(700px 450px at 85% 15%, rgba(247,147,30,0.08), transparent 60%),
+              radial-gradient(900px 600px at 70% 85%, rgba(255,255,255,0.05), transparent 60%),
+              linear-gradient(180deg, rgba(255,255,255,0.02), transparent 20%, transparent 80%, rgba(255,255,255,0.02));
+            opacity: 1;
+        }
+        body::after{
+            /* noise sutil */
+            content:'';
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.14'/%3E%3C/svg%3E");
+            mix-blend-mode: normal;
+            opacity: .28;
+        }
+
+        /* TIPOGRAFIA */
+        h1, h2, h3, h4, h5, .display-title {
+            font-family: var(--font-display);
+            letter-spacing: 2px;
+            line-height: 1.05;
+            color: var(--text-white);
+        }
+        p { margin-bottom: 0.5rem; }
+        .text-gradient {
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* SCROLLBAR */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.03); }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.14); border-radius: 999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 107, 53, 0.65); }
+
+        .wrapper {display: flex; height: 100vh; width: 100vw; position: relative; z-index: 1; }
+
+
+        /* SIDEBAR */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(180deg, #0D0F12 0%, #07080A 100%);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            z-index: 10;
+            border-right: 1px solid var(--border-subtle);
+            position: relative;
+        }
+        .sidebar::before{
+            content:'';
+            position:absolute;
+            inset: 0;
+            pointer-events:none;
+            background:
+              radial-gradient(250px 250px at 50% 0%, rgba(255,107,53,0.12), transparent 70%),
+              linear-gradient(180deg, transparent, rgba(255,107,53,0.12), transparent);
+            opacity: .35;
+        }
+        .sidebar::after{
+            content:'';
+            position:absolute;
+            top:0; right:0;
+            width:1px; height:100%;
+            background: linear-gradient(180deg, transparent, rgba(255,107,53,0.8), transparent);
+            opacity: .25;
+            pointer-events:none;
+        }
+
+        .brand-container{
+            padding: 2.2rem 1.5rem 1.9rem;
+            text-align:center;
+            border-bottom: 1px solid var(--border-subtle);
+            position: relative;
+        }
+        .brand{
+            font-size: 2.55rem;
+            letter-spacing: 3px;
+            margin: 0;
+            text-shadow: 0 0 26px rgba(255,107,53,0.18);
+        }
+        .brand span{ color: var(--primary-1); }
+        .brand-subtitle{
+            font-size: 0.72rem;
+            letter-spacing: 4px;
+            opacity: 0.72;
+            font-family: var(--font-body);
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .nav-link{
+            color: var(--text-gray);
+            font-weight: 500;
+            padding: 14px 22px;
+            transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+            font-size: 0.92rem;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+            user-select: none;
+            position: relative;
+        }
+        .nav-link i{
+            font-size: 1.1rem;
+            color: var(--primary-1);
+            filter: drop-shadow(0 0 14px rgba(255,107,53,0.18));
+        }
+        .nav-link:hover, .nav-link.active{
+            color: var(--text-white);
+            background: rgba(255, 107, 53, 0.06);
+            border-left-color: var(--primary-1);
+            transform: translateX(4px);
+        }
+        .nav-link:focus-visible{
+            outline: none;
+            box-shadow: var(--focus-ring);
+            border-radius: 10px;
+            margin: 0 10px;
+        }
+
+        /* MAIN CONTENT */
+        .main-content{
+            flex-grow: 1;
+            background: transparent;
+            overflow-y: auto;
+            padding: 2.4rem;
+            display:flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* CARDS */
+        .card{
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-lg);
+            padding: 1.6rem;
+            height: 100%;
+            transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 0 0 rgba(0,0,0,0);
+            backdrop-filter: none;
+        }
+
+        /* Cards que exibem textos gerados (treino/dieta/estratégia) */
+        .card-fit{
+            height: auto !important;
+            padding: 1.05rem !important;
+        }
+        .card-fit .card-body{
+            padding: 0 !important;
+        }
+        .card-fit h5, .card-fit .card-title{
+            margin-bottom: .6rem !important;
+        }
+        .card-fit .d-flex.align-items-center.mb-3{
+            margin-bottom: .6rem !important;
+        }
+
+        
+        /* Cards pequenos (ex: ESTADO DO SISTEMA) */
+        .card-compact{
+            padding: .85rem 1rem !important;
+            height: auto !important;
+        }
+        .card-compact .stat-label{
+            font-size: .72rem !important;
+            letter-spacing: .12em !important;
+        }
+        .card-compact .stat-icon{
+            width: 34px !important;
+            height: 34px !important;
+            border-radius: 12px !important;
+        }
+
+.card::before{
+            content:'';
+            position:absolute;
+            inset: 0;
+            pointer-events:none;
+            background:
+              radial-gradient(600px 260px at 20% 0%, rgba(255,107,53,0.08), transparent 65%),
+              radial-gradient(500px 240px at 85% 10%, rgba(247,147,30,0.06), transparent 70%);
+            opacity: .55;
+        }
+        .card:hover{
+            transform: translateY(-6px);
+            background: var(--bg-card-hover);
+            border-color: rgba(255, 107, 53, 0.26);
+            box-shadow: var(--shadow-1);
+        }
+
+        .stat-icon{
+            width: 52px;
+            height: 52px;
+            background: rgba(255, 107, 53, 0.12);
+            border: 1px solid rgba(255, 107, 53, 0.18);
+            border-radius: 14px;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            font-size: 1.45rem;
+            color: var(--primary-1);
+            margin-bottom: 1rem;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+        }
+        .stat-value{
+            font-size: 2.55rem;
+            font-weight: 700;
+            color: var(--text-white);
+            line-height: 1;
+            font-family: var(--font-display);
+        }
+        .stat-label{
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-gray);
+            margin-bottom: 6px;
+        }
+
+        /* DIAGNÓSTICO IA */
+        .ai-card{
+            background: linear-gradient(120deg, rgba(255, 107, 53, 0.10) 0%, rgba(21, 24, 29, 0.94) 55%, rgba(21, 24, 29, 0.92) 100%);
+            border-left: 4px solid var(--primary-1);
+        }
+        .ai-card .badge{
+            background: rgba(0,0,0,0.28) !important;
+            border: 1px solid var(--border-subtle) !important;
+            color: rgba(255,255,255,0.86);
+        }
+
+        /* TABLE */
+        .table-container{
+            background: var(--bg-card);
+            border-radius: var(--radius-lg);
+            overflow:hidden;
+            border: 1px solid var(--border-subtle);
+        }
+        .table-fitness{ width: 100%; border-collapse: collapse; }
+        .table-fitness thead th{
+            position: sticky;
+            top: 0;
+            z-index: 2;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            color: var(--primary-1);
+            padding: 1.05rem 1.2rem;
+            background: rgba(0,0,0,0.22);
+            backdrop-filter: none;
+            font-weight: 700;
+            letter-spacing: 1px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .table-fitness td{
+            padding: 1.05rem 1.2rem;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+            color: var(--text-gray);
+            vertical-align: middle;
+        }
+        .table-fitness tr:hover td{
+            background: rgba(255, 255, 255, 0.03);
+            color: rgba(255,255,255,0.92);
+        }
+
+        
+        /* --- TABELA DE TREINOS: quadro mais compacto (sem alterar funcionalidade) --- */
+        .table-responsive{
+            padding: .35rem;
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.10);
+            background: rgba(255,255,255,0.02);
+            overflow: hidden;
+        }
+                /* Auto-fit: faz o quadro acompanhar o conteúdo (sem altura fixa) */
+        .auto-fit{
+            height: auto !important;
+            min-height: 0 !important;
+        }
+        /* Estado vazio da tabela: menos "gigante" */
+        .empty-trainings{
+            padding: 1rem !important;
+            font-size: .85rem !important;
+            line-height: 1.4 !important;
+        }
+
+.table-fitness thead th{
+            padding: .65rem .75rem !important;
+            font-size: 0.68rem !important;
+        }
+        .table-fitness td{
+            padding: .65rem .75rem !important;
+            font-size: 0.84rem;
+            line-height: 1.25;
+        }
+        .table-fitness td .btn,
+        .table-fitness td .btn-outline,
+        .table-fitness td .btn-primary-gradient{
+            padding: 7px 10px !important;
+            border-radius: 12px !important;
+            font-size: 0.78rem !important;
+            letter-spacing: .2px;
+        }
+        .table-fitness td .btn i,
+        .table-fitness td .btn-outline i{
+            font-size: 0.95em;
+        }
+
+        .badge-intensity{
+            padding: 6px 12px;
+            border-radius: 999px;
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .6px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .badge-alta{ background: rgba(239, 68, 68, 0.18); color: #FF5A5A; border: 1px solid rgba(239, 68, 68, 0.28); }
+        .badge-media{ background: rgba(245, 158, 11, 0.16); color: #FBBF24; border: 1px solid rgba(245, 158, 11, 0.26); }
+        .badge-baixa{ background: rgba(16, 185, 129, 0.16); color: #34D399; border: 1px solid rgba(16, 185, 129, 0.26); }
+
+        /* BUTTONS */
+        .btn-primary-gradient{
+            background: var(--primary-gradient);
+            border: none;
+            color: white;
+            font-weight: 700;
+            padding: 10px 24px;
+            border-radius: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.84rem;
+            transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+            box-shadow: 0 10px 26px rgba(255, 107, 53, 0.22);
+        }
+        .btn-primary-gradient:hover{
+            transform: translateY(-2px);
+            box-shadow: 0 18px 40px rgba(255, 107, 53, 0.32);
+            filter: saturate(1.06);
+            color: white;
+        }
+        .btn-primary-gradient:focus-visible{
+            outline: none;
+            box-shadow: 0 18px 40px rgba(255, 107, 53, 0.32), var(--focus-ring);
+        }
+
+        .btn-outline{
+            border: 1px solid var(--border-subtle);
+            color: rgba(255,255,255,0.78);
+            padding: 9px 18px;
+            border-radius: 12px;
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease, color 0.18s ease;
+            text-decoration: none;
+            font-size: 0.86rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.02);
+            backdrop-filter: none;
+        }
+        .btn-outline:hover{
+            border-color: rgba(255, 107, 53, 0.38);
+            color: white;
+            background: rgba(255, 107, 53, 0.08);
+            transform: translateY(-1px);
+        }
+        .btn-outline:focus-visible{
+            outline: none;
+            box-shadow: var(--focus-ring);
+        }
+
+        /* AI WIDGET */
+        #ai-btn{
+            width: 66px;
+            height: 66px;
+            background: var(--primary-gradient);
+            border-radius: 50%;
+            border: none;
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            font-size: 1.55rem;
+            color: white;
+            cursor: pointer;
+            box-shadow: 0 18px 52px rgba(255, 107, 53, 0.38);
+            z-index: 999;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+            animation: pulse 3s infinite;
+        }
+        #ai-btn:hover{ transform: translateY(-2px) scale(1.01); box-shadow: 0 24px 70px rgba(255, 107, 53, 0.46); }
+        #ai-btn:focus-visible{ outline: none; box-shadow: 0 24px 70px rgba(255, 107, 53, 0.46), var(--focus-ring); }
+
+        @keyframes pulse{
+            0% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.35); }
+            70% { box-shadow: 0 0 0 18px rgba(255, 107, 53, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 107, 53, 0); }
+        }
+
+        #ai-window{
+            position: fixed;
+            bottom: 110px;
+            right: 30px;
+            width: 390px;
+            height: 565px;
+            background: rgba(21,24,29,0.92);
+            border: 1px solid var(--border-strong);
+            border-radius: 22px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: var(--shadow-2);
+            z-index: 998;
+            overflow: hidden;
+            backdrop-filter: none;
+        }
+        .ai-header{
+            background: var(--primary-gradient);
+            padding: 1.1rem 1.2rem;
+            color: white;
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            letter-spacing: 1px;
+            display:flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ai-msg{
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            line-height: 1.5;
+            box-shadow: 0 10px 22px rgba(0,0,0,0.18);
+        }
+        .ai-msg.bot{ background: rgba(255, 255, 255, 0.05); color: rgba(255,255,255,0.86); border-left: 2px solid var(--primary-1); }
+        .ai-msg.user{ background: rgba(255, 107, 53, 0.12); color: #FFC3AE; align-self: flex-end; text-align: right; border: 1px solid rgba(255,107,53,0.18); }
+
+        /* MODAIS */
+        .modal-content{ background: rgba(21,24,29,0.96); border: 1px solid var(--border-strong); color: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-2); }
+        .modal-header{ border-bottom: 1px solid rgba(255,255,255,0.08); }
+        .modal-title{ font-family: var(--font-display); color: var(--primary-1); letter-spacing: 1px; }
+        .btn-close.btn-close-white{ filter: drop-shadow(0 0 10px rgba(0,0,0,0.25)); opacity: .85; }
+        .btn-close.btn-close-white:hover{ opacity: 1; }
+
+        .form-control, .form-select{
+            background: rgba(8, 9, 10, 0.92);
+            border: 1px solid rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.92);
+            padding: 12px;
+            border-radius: 12px;
+        }
+        .form-control:focus, .form-select:focus{
+            border-color: rgba(255, 107, 53, 0.55);
+            box-shadow: var(--focus-ring);
+            outline: none;
+        }
+        label{ font-size: 0.8rem; color: var(--text-muted); margin-bottom: 6px; font-weight: 600; }
+
+        /* AJUSTES BOOTSTRAP (dark) */
+        .text-secondary{ color: rgba(255,255,255,0.55) !important; }
+        .border-secondary{ border-color: rgba(255,255,255,0.18) !important; }
+        .bg-dark{ background-color: rgba(0,0,0,0.25) !important; }
+
+        .d-none{ display: none !important; }
+
+        /* RESPONSIVO */
+        @media (max-width: 992px){
+            html, body{ overflow: auto; }
+            body{ overflow-x: hidden; }
+            .wrapper{ flex-direction: column; height: auto; min-height: 100vh; }
+            .sidebar{
+                width: 100%;
+                position: sticky;
+                top: 0;
+            }
+            .main-content{ padding: 1.4rem; }
+            #ai-window{ width: min(92vw, 420px); right: 16px; }
+            #ai-btn{ right: 16px; bottom: 18px; }
+        }
+
+        @media (max-width: 420px){
+            #ai-window{ height: 520px; }
+        }
+    
+/* --- DIAGNÓSTICO BIOLÓGICO: visual de relatório premium (sem alterar funcionalidade) --- */
+.diagnosis-card{
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.10) !important;
+  border-radius: 18px !important;
+  background: linear-gradient(180deg, rgba(255,107,53,.10) 0%, rgba(18,20,33,.94) 55%, rgba(12,13,22,.98) 100%) !important;
+  box-shadow: 0 16px 36px rgba(0,0,0,.40);
+}
+.diagnosis-card::before{
+  content:"";
+  position:absolute;
+  inset:-2px;
+  background:
+    radial-gradient(600px 220px at 18% 0%, rgba(255,107,53,.22), transparent 60%),
+    radial-gradient(520px 240px at 85% 18%, rgba(73,146,255,.18), transparent 62%),
+    radial-gradient(700px 420px at 50% 110%, rgba(0,0,0,.55), transparent 70%);
+  pointer-events:none;
+}
+.diagnosis-header{
+  position: relative;
+  z-index: 1;
+  padding: 14px 16px 12px;
+  border-bottom: 1px solid rgba(255,255,255,.10);
+  background: rgba(0,0,0,.18);
+}
+.diagnosis-header .stat-label{
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  font-size: .82rem;
+}
+.diagnosis-header .badge{
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-weight: 700;
+}
+.diagnosis-body{
+  position: relative;
+  z-index: 1;
+  padding: 14px 16px 16px;
+}
+.diagnosis-content{
+  font-size: .96rem;
+  line-height: 1.75;
+  color: rgba(255,255,255,.88);
+  white-space: pre-line;
+}
+.diagnosis-content a{
+  color: rgba(140,196,255,.95);
+  text-decoration: none;
+  border-bottom: 1px dashed rgba(140,196,255,.55);
+}
+.diagnosis-content a:hover{
+  border-bottom-style: solid;
+  color: #cfe9ff;
+}
+.diagnosis-content strong, .diagnosis-content b{
+  color: rgba(255,255,255,.98);
+  font-weight: 800;
+}
+.diagnosis-content em{
+  color: rgba(255,255,255,.90);
+}
+.diagnosis-content ul, .diagnosis-content ol{
+  margin: 10px 0 0;
+  padding-left: 1.2rem;
+}
+.diagnosis-content li{
+  margin: 6px 0;
+}
+.diagnosis-content h1, .diagnosis-content h2, .diagnosis-content h3,
+.diagnosis-content h4, .diagnosis-content h5, .diagnosis-content h6{
+  margin: 10px 0 6px;
+  font-weight: 900;
+  color: rgba(255,255,255,.98);
+}
+.diagnosis-content h1{ font-size: 1.18rem; }
+.diagnosis-content h2{ font-size: 1.10rem; }
+.diagnosis-content h3{ font-size: 1.05rem; }
+.diagnosis-content hr{
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent);
+  margin: 12px 0;
+}
+.diagnosis-content blockquote{
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-left: 3px solid rgba(255,107,53,.65);
+  background: rgba(0,0,0,.22);
+  border-radius: 12px;
+  color: rgba(255,255,255,.86);
+}
+
+
+
+/* ================================
+   FITNESS BACKGROUND ANIMATIONS (ORANGE / GYM)
+   (visual only — no JS / no layout break)
+   Optimized: only transform/opacity/background-position
+================================== */
+
+:root{
+  --gym-orange: #FF6B35;
+  --gym-orange-02: rgba(255,107,53,0.02);
+  --gym-orange-04: rgba(255,107,53,0.04);
+  --gym-orange-06: rgba(255,107,53,0.06);
+  --gym-orange-10: rgba(255,107,53,0.10);
+  --gym-orange-14: rgba(255,107,53,0.14);
+  --gym-orange-18: rgba(255,107,53,0.18);
+  --gym-orange-22: rgba(255,107,53,0.22);
+}
+
+.fitness-bg{
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  contain: paint;
+}
+
+/* Banner background (local static) */
+.fitness-bg::before{
+  content:"";
+  position:absolute;
+  inset:0;
+  background-image:url("/static/Logo_Dashboard.png");
+  background-size: cover;
+  background-position: center;
+  background-repeat:no-repeat;
+  opacity: 0.18;
+  transform: translateZ(0) scale(1.06);
+  will-change: auto;
+  
+}
+
+@keyframes bgPan{
+  0%   { transform: translate3d(0,0,0) scale(1.06); }
+  50%  { transform: translate3d(-1.2%,-0.8%,0) scale(1.10); }
+  100% { transform: translate3d(0.8%,-0.4%,0) scale(1.08); }
+}
+
+/* Orange tint + dark overlay to keep the theme readable */
+.fitness-bg::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:
+    radial-gradient(900px 620px at 18% 18%, rgba(255,107,53,0.22), transparent 62%),
+    radial-gradient(820px 560px at 82% 42%, rgba(255,107,53,0.16), transparent 64%),
+    linear-gradient(180deg, rgba(10,12,14,0.78) 0%, rgba(10,12,14,0.86) 55%, rgba(10,12,14,0.92) 100%);
+  pointer-events:none;
+}
+
+/* Disable extra animated layers when GIF is enabled (performance) */
+.fitness-bg .bg-grid,
+.fitness-bg .bg-sweep,
+.fitness-bg .bg-blobs,
+.fitness-bg .bg-ecg,
+.fitness-bg .bg-icons{
+  display:none !important;
+}
+
+/* subtle moving grid */
+.fitness-bg .bg-grid{
+  position: absolute;
+  inset: -40%;
+  background:
+    linear-gradient(var(--gym-orange-06) 1px, transparent 1px),
+    linear-gradient(90deg, var(--gym-orange-04) 1px, transparent 1px);
+  background-size: 52px 52px;
+  transform: rotate(-10deg) translateZ(0);
+  opacity: 0.55;
+  animation: gridMove 28s linear infinite;
+  will-change: background-position;
+  mix-blend-mode: normal;
+}
+
+@keyframes gridMove{
+  0%{ background-position: 0 0, 0 0; }
+  100%{ background-position: 520px 520px, 520px 520px; }
+}
+
+/* orange energy sweep */
+.fitness-bg .bg-sweep{
+  position: absolute;
+  inset: -12%;
+  background:
+    linear-gradient(90deg,
+      transparent 0%,
+      rgba(255,107,53,0.00) 18%,
+      rgba(255,107,53,0.16) 38%,
+      rgba(255,107,53,0.10) 55%,
+      transparent 78%);
+  background-size: 220% 100%;
+  opacity: 0.55;
+  animation: sweep 16s ease-in-out infinite;
+  will-change: background-position;
+  mix-blend-mode: normal;
+  transform: translateZ(0);
+}
+
+@keyframes sweep{
+  0%{ background-position: 0% 50%; }
+  50%{ background-position: 100% 50%; }
+  100%{ background-position: 0% 50%; }
+}
+
+/* gym lights (no heavy blur filters) */
+.fitness-bg .bg-blobs{
+  position: absolute;
+  inset: -15%;
+  background:
+    radial-gradient(720px 520px at 16% 30%, rgba(255,107,53,0.22), transparent 62%),
+    radial-gradient(620px 460px at 78% 44%, rgba(255,107,53,0.16), transparent 64%),
+    radial-gradient(560px 420px at 46% 88%, rgba(255,107,53,0.12), transparent 60%);
+  opacity: 0.92;
+  animation: blobsDrift 24s ease-in-out infinite alternate;
+  will-change: auto;
+  transform: translateZ(0);
+}
+
+@keyframes blobsDrift{
+  0%{ transform: translate3d(-1.2%, -1.0%, 0) scale(1); }
+  50%{ transform: translate3d(1.3%, 1.1%, 0) scale(1.05); }
+  100%{ transform: translate3d(0.9%, -1.3%, 0) scale(1.02); }
+}
+
+/* bar path / heartbeat vibe */
+.fitness-bg .bg-ecg{
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10%;
+  height: 150px;
+  opacity: 0.22;
+  background-repeat: repeat-x;
+  background-size: 560px 150px;
+  background-position: 0 50%;
+  animation: ecgSlide 10s linear infinite;
+  will-change: background-position;
+  transform: translateZ(0);
+  mix-blend-mode: normal;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='560' height='150' viewBox='0 0 560 150'%3E%3Cpath d='M0 76 H80 L100 76 L118 58 L140 104 L165 46 L182 76 H270 L290 76 L308 62 L330 102 L355 48 L372 76 H560' fill='none' stroke='%23FF6B35' stroke-width='4' stroke-linecap='round' stroke-linejoin='round' opacity='0.9'/%3E%3C/svg%3E");
+}
+
+@keyframes ecgSlide{
+  0%{ background-position: 0 50%; }
+  100%{ background-position: -560px 50%; }
+}
+
+/* floating gym icons (6 only for performance) */
+.fitness-bg .bg-icons{
+  position: absolute;
+  inset: 0;
+  opacity: 0.92;
+}
+
+.fitness-bg .bg-icons .icon{
+  position: absolute;
+  width: 46px;
+  height: 46px;
+  opacity: 0.16;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center;
+  animation: floatIcon 18s ease-in-out infinite;
+  will-change: auto;
+  transform: translateZ(0);
+}
+
+@keyframes floatIcon{
+  0%{ transform: translate3d(0, 22px, 0) rotate(-6deg) scale(0.96); }
+  50%{ transform: translate3d(0, -12px, 0) rotate(6deg) scale(1.03); }
+  100%{ transform: translate3d(0, 22px, 0) rotate(-4deg) scale(0.98); }
+}
+
+/* Gym SVGs (orange line icons) */
+.fitness-bg .bg-icons .i1{ top: 16%; left: 8%;  animation-duration: 18s; opacity: .14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23FF6B35' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 38v20'/%3E%3Cpath d='M28 34v28'/%3E%3Cpath d='M68 34v28'/%3E%3Cpath d='M76 38v20'/%3E%3Cpath d='M28 48h40'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* kettlebell */
+.fitness-bg .bg-icons .i2{ top: 24%; left: 86%; animation-duration: 20s; opacity: .12;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23FF6B35' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M32 38c0-9 7-16 16-16s16 7 16 16'/%3E%3Cpath d='M30 46c-4 6-6 13-6 20 0 16 10 24 24 24s24-8 24-24c0-7-2-14-6-20'/%3E%3Cpath d='M36 46h24'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* barbell plate */
+.fitness-bg .bg-icons .i3{ top: 56%; left: 10%; animation-duration: 17s; opacity: .14;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23FF6B35' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='48' cy='48' r='22'/%3E%3Ccircle cx='48' cy='48' r='8'/%3E%3Cpath d='M48 26v8'/%3E%3Cpath d='M48 62v8'/%3E%3Cpath d='M26 48h8'/%3E%3Cpath d='M62 48h8'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* bench press */
+.fitness-bg .bg-icons .i4{ top: 60%; left: 82%; animation-duration: 22s; opacity: .12;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23FF6B35' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M18 58h60'/%3E%3Cpath d='M24 58l-6 14'/%3E%3Cpath d='M66 58l6 14'/%3E%3Cpath d='M28 46h26c6 0 10 4 10 10v2H28v-12z'/%3E%3Cpath d='M60 36h10'/%3E%3Cpath d='M60 30h12'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* shaker bottle */
+.fitness-bg .bg-icons .i5{ top: 84%; left: 22%; animation-duration: 23s; opacity: .11;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23FF6B35' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M40 18h16l-2 10H42l-2-10z'/%3E%3Cpath d='M38 28h20'/%3E%3Cpath d='M36 28l4 56h16l4-56'/%3E%3Cpath d='M40 56h16'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* stopwatch */
+.fitness-bg .bg-icons .i6{ top: 40%; left: 44%; animation-duration: 19s; opacity: .10;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' viewBox='0 0 96 96'%3E%3Cg fill='none' stroke='%23FF6B35' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M42 14h12'/%3E%3Cpath d='M48 14v10'/%3E%3Ccircle cx='48' cy='56' r='26'/%3E%3Cpath d='M48 56l10-10'/%3E%3Cpath d='M62 28l6-6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* reduce density on small screens */
+@media (max-width: 576px){
+  .fitness-bg .bg-ecg{ top: 8%; height: 120px; background-size: 560px 120px; opacity: 0.18; }
+  .fitness-bg .bg-icons .i4,
+  .fitness-bg .bg-icons .i5{ display: none; }
+}
+
+/* Respect accessibility settings */
+@media (prefers-reduced-motion: reduce){
+  .fitness-bg .bg-grid,
+  .fitness-bg .bg-blobs,
+  .fitness-bg .bg-sweep,
+  .fitness-bg .bg-ecg,
+  .fitness-bg .bg-icons .icon{
+    animation: none !important;
+  }
+}
+
+
+
+/* KPI compacto (fallback do gráfico) */
+.kpi-resumo{
+  position:absolute;
+  inset: 0;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  justify-content:center;
+  padding: 14px 14px;
+  gap: 8px;
+  background: radial-gradient(120px 120px at 20% 20%, rgba(255,107,53,.20), transparent 60%),
+              radial-gradient(160px 160px at 80% 70%, rgba(247,147,30,.18), transparent 60%);
+}
+.kpi-title{
+  font-size: .78rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,.75);
+  display:flex;
+  align-items:center;
+}
+.kpi-value{
+  font-size: 2.1rem;
+  line-height: 1;
+  font-family: 'Bebas Neue', sans-serif;
+  letter-spacing: .04em;
+  color: #FF6B35;
+  text-shadow: 0 0 18px rgba(255,107,53,.25);
+}
+.kpi-bar{
+  width:100%;
+  height: 8px;
+  background: rgba(255,255,255,.10);
+  border-radius: 999px;
+  overflow:hidden;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.kpi-bar > span{
+  display:block;
+  height:100%;
+  background: linear-gradient(90deg, #FF6B35, #F7931E);
+  border-radius: 999px;
+  box-shadow: 0 0 18px rgba(255,107,53,.22);
+}
+.kpi-sub{
+  margin-top: 2px;
+  font-size: .82rem;
+  color: rgba(255,255,255,.65);
+}
+.kpi-sub strong{ color: rgba(255,255,255,.92); }
+
+
+/* =========================
+   PERFORMANCE MODE (smooth)
+   ========================= */
+:root{
+  --shadow-1: 0 10px 28px rgba(0,0,0,0.35);
+  --shadow-2: 0 6px 16px rgba(0,0,0,0.28);
+}
+
+/* Remove expensive glass blur (keeps the same look via translucent fills) */
+.card, .sidebar, .modal-content, .chat-container, .card-fit, .kpi-card{
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* Keep shadows consistent but lighter to avoid heavy repaints */
+.card, .kpi-card, .sidebar, .modal-content, .chat-container{
+  box-shadow: var(--shadow-2) !important;
+}
+
+/* GIF background: keep it static + lightweight */
+.fitness-bg::before{
+  animation: none !important;
+  transform: translateZ(0) scale(1.02) !important;
+  will-change: auto !important;
+  opacity: 0.18 !important;
+}
+
+/* Reduce expensive blending effects if any slipped through */
+*{ mix-blend-mode: normal; }
+
+/* Reduce transitions slightly for smoother scrolling */
+*{
+  transition-duration: 140ms;
+}
+
+/* Accessibility / low-end devices */
+@media (prefers-reduced-motion: reduce){
+  .fitness-bg::before{ opacity: 0.08 !important; }
+  *{ animation: none !important; transition: none !important; }
+}
+
+
+/* ===== Tutorial (Como Usar) ===== */
+.tutorial-pro .tcard{
+  border: 1px solid rgba(255,149,0,.18);
+  background: rgba(17,17,17,.55);
+  border-radius: 16px;
+  padding: 14px 14px;
+  box-shadow: 0 14px 40px rgba(0,0,0,.25);
+}
+.tutorial-pro .tcard-h{
+  font-weight: 600;
+  letter-spacing: .02em;
+  margin-bottom: 10px;
+  color: rgba(255,255,255,.92);
+}
+.tutorial-pro .tlist{
+  padding-left: 18px;
+  margin-bottom: 0;
+  color: rgba(255,255,255,.78);
+  line-height: 1.5;
+}
+.tutorial-pro .tlist li{ margin: 6px 0; }
+.tutorial-pro .tmini{
+  font-size: .92rem;
+  opacity: .75;
+}
+.tutorial-pro code{
+  background: rgba(255,149,0,.12);
+  border: 1px solid rgba(255,149,0,.22);
+  padding: 1px 6px;
+  border-radius: 10px;
+}
+.tutorial-pro .tex{
+  border: 1px solid rgba(255,149,0,.15);
+  background: rgba(0,0,0,.35);
+  border-radius: 14px;
+  padding: 10px 12px;
+}
+.tutorial-pro pre{
+  white-space: pre-wrap;
+  word-break: break-word;
+  color: rgba(255,255,255,.85);
+  font-size: .95rem;
+}
+
+
+/* ===== Mobile & small screens (no-bug layout) ===== */
+@media (max-width: 576px){
+
+  /* Use dynamic viewport to avoid mobile address-bar jumps */
+  html, body { height: 100%; }
+  .wrapper{
+    flex-direction: column !important;
+    height: auto !important;
+    min-height: 100dvh;
+  }
+
+  /* Sidebar becomes top bar */
+  .sidebar{
+    width: 100% !important;
+    position: sticky;
+    top: 0;
+    height: auto !important;
+    z-index: 50;
+    border-right: none;
+    border-bottom: 1px solid var(--border-subtle);
+  }
+  .brand-container{
+    padding: 1rem 1rem !important;
+    text-align: left !important;
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .brand{ font-size: 1.25rem !important; }
+  .brand-subtitle{ font-size: .78rem !important; opacity: .75; }
+
+  /* Turn the nav column into a horizontal scroll row */
+  .sidebar > div[style*="padding: 20px"]{
+    flex-direction: row !important;
+    align-items: center !important;
+    gap: 8px !important;
+    padding: 10px 10px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .sidebar > div[style*="padding: 20px"]::-webkit-scrollbar{ display:none; }
+
+  .sidebar .nav-link{
+    white-space: nowrap !important;
+    margin: 0 !important;
+    padding: .55rem .75rem !important;
+    font-size: .92rem !important;
+    border-radius: 12px !important;
+  }
+  .sidebar .nav-link i{ margin-right: .45rem !important; }
+
+  /* Logout area compact */
+  .sidebar > div[style*="margin-top: auto"]{
+    margin-top: 0 !important;
+    padding: 10px !important;
+    display:flex;
+    justify-content: flex-end;
+    border-top: 1px solid var(--border-subtle);
+  }
+  .sidebar > div[style*="margin-top: auto"] .nav-link{
+    padding: .55rem .8rem !important;
+  }
+
+  /* Main content spacing */
+  .main-content{
+    padding: 1rem !important;
+    overflow-x: hidden;
+  }
+
+  /* Header stack (title + buttons) */
+  .main-content > .d-flex.justify-content-between.align-items-end.mb-5{
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    margin-bottom: 1.25rem !important;
+  }
+  .display-title{
+    font-size: 1.85rem !important;
+    line-height: 1.15 !important;
+  }
+  .main-content > .d-flex.justify-content-between.align-items-end.mb-5 > .d-flex.gap-3{
+    width: 100% !important;
+    flex-direction: column !important;
+    gap: 10px !important;
+  }
+  .btn-outline, .btn-primary-gradient{
+    width: 100% !important;
+    justify-content: center !important;
+  }
+
+  /* Cards tighter */
+  .card{
+    padding: 1.05rem !important;
+    border-radius: 16px !important;
+  }
+  .stat-value{ font-size: 1.6rem !important; }
+  .stat-icon{ width: 44px !important; height: 44px !important; }
+
+  /* Table: keep stable, scroll horizontally if needed */
+  .table-responsive{
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 14px;
+  }
+  .table-fitness{ min-width: 680px; }
+  .table-fitness th, .table-fitness td{
+    padding: .55rem .65rem !important;
+    font-size: .92rem !important;
+  }
+  .empty-trainings{
+    padding: .75rem !important;
+    font-size: .92rem !important;
+  }
+
+  /* Modals: full-height friendly */
+  .modal-dialog{
+    margin: .75rem !important;
+  }
+  .modal-content{
+    border-radius: 18px !important;
+    max-height: calc(100dvh - 1.5rem);
+    overflow: hidden;
+  }
+  .modal-body{
+    overflow-y: auto;
+    max-height: calc(100dvh - 190px);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Inputs/buttons in forms */
+  .form-control, .form-select{
+    font-size: 16px !important; /* avoid iOS zoom */
+  }
+
+  /* Background: avoid extra work on small screens */
+  .fitness-bg::before{
+    opacity: 0.14 !important;
+    transform: translateZ(0) scale(1.03) !important;
+  }
+}
+
+@media (max-width: 360px){
+  .display-title{ font-size: 1.65rem !important; }
+  .sidebar .nav-link{ padding: .5rem .65rem !important; font-size: .88rem !important; }
+}
+</style>
+</head>
+<body>
+
+
+<div class="fitness-bg" aria-hidden="true">
+  <div class="bg-grid"></div>
+  <div class="bg-sweep"></div>
+  <div class="bg-blobs"></div>
+  <div class="bg-ecg"></div>
+  <div class="bg-icons">
+    <span class="icon i1"></span>
+    <span class="icon i2"></span>
+    <span class="icon i3"></span>
+    <span class="icon i4"></span>
+    <span class="icon i5"></span>
+    <span class="icon i6"></span>
+  </div>
+</div>
+
+<div class="wrapper">
+    <aside class="sidebar">
+        <div class="brand-container">
+            <h1 class="brand">FIT<span>PULSE</span></h1>
+            <p class="brand-subtitle">ELITE TRAINING</p>
+        </div>
+        
+        <div style="padding: 20px 0; display: flex; flex-direction: column; gap: 5px;">
+            <a class="nav-link active" href="/dashboard"><i class="bi bi-speedometer2"></i> Dashboard</a>
+            <a class="nav-link" onclick="openModal('modalAdicionar')"><i class="bi bi-plus-circle"></i> Novo Treino</a>
+            <a class="nav-link" onclick="openModal('modalNutricao')"><i class="bi bi-camera"></i> Nutrição AI</a>
+            <a class="nav-link" onclick="openModal('modalPerfil')"><i class="bi bi-person"></i> Meu Perfil</a>
+            <a class="nav-link" onclick="openModal('modalTutorial')"><i class="bi bi-info-circle"></i> Como Usar</a>
+        </div>
+        
+        <div style="margin-top: auto; padding: 25px;">
+            <a href="/logout" class="nav-link" style="color: #EF4444;"><i class="bi bi-box-arrow-right" style="color: #EF4444;"></i> Sair</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <div class="d-flex justify-content-between align-items-end mb-5">
+            <div>
+                <h1 class="display-title" style="font-size: 3rem; margin-bottom: 0;">OLÁ, <span class="text-gradient">{{ usuario_atual }}</span></h1>
+                <p style="opacity: 0.6;">Sua jornada para a grandeza continua hoje.</p>
+            </div>
+            <div class="d-flex gap-3">
+                <a href="/baixar_pdf" target="_blank" class="btn-outline">
+                    <i class="bi bi-file-earmark-pdf me-2"></i> Relatório PDF
+                </a>
+                <button class="btn-primary-gradient" onclick="openModal('modalAdicionar')">
+                    <i class="bi bi-lightning-charge-fill me-2"></i> REGISTRAR TREINO
+                </button>
+            </div>
+        </div>
+<div class="row g-4 mb-5">
+            <div class="col-lg-3 col-md-6">
+                <div class="card">
+                    <div class="stat-icon"><i class="bi bi-layers-fill"></i></div>
+                    <div class="stat-label">Total Sessões</div>
+                    <div class="stat-value">{{ total }}</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card" style="border-bottom: 4px solid #FF6B35;">
+                    <div class="stat-icon" style="background: rgba(255,255,255,0.1); color: white;"><i class="bi bi-check-lg"></i></div>
+                    <div class="stat-label">Concluídos</div>
+                    <div class="stat-value">{{ concluidos }}</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+                <div class="card">
+                    <div class="stat-icon"><i class="bi bi-fire"></i></div>
+                    <div class="stat-label text-gradient">Alta Intensidade</div>
+                    <div class="stat-value">{{ hardcore }}</div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6">
+    <div class="card d-flex align-items-center justify-content-center position-relative overflow-hidden">
+        <div style="height: 100px; width: 100px; position: relative;">
+            <canvas id="graficoMusculos"></canvas>
+        </div>
+
+        {# Fallback útil quando não há dados no gráfico #}
+        {% if total|int > 0 %}
+            {% set pct_conclusao = ((concluidos|int) * 100 / (total|int)) %}
+        {% else %}
+            {% set pct_conclusao = 0 %}
+        {% endif %}
+
+        <div id="kpiResumo" class="kpi-resumo d-none">
+            <div class="kpi-title"><i class="bi bi-activity me-2"></i>Taxa de Conclusão</div>
+            <div class="kpi-value">{{ pct_conclusao|round(0)|int }}%</div>
+            <div class="kpi-bar">
+                <span style="width: {{ pct_conclusao|round(0)|int }}%;"></span>
+            </div>
+            <div class="kpi-sub">Concluídos: <strong>{{ concluidos }}</strong> de <strong>{{ total }}</strong></div>
+        </div>
+    </div>
+</div>
+        </div>
+
+        <div class="row g-4 h-100">
+            <div class="col-lg-8">
+
+                {% if cronograma_ativo %}
+                <div class="card card-fit mb-4" style="border: 1px solid #FF6B35; background: rgba(255, 107, 53, 0.05);">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <i class="bi bi-robot" style="color: #FF6B35; font-size: 1.5rem;"></i>
+                            <h5 class="mb-0" style="color: #FF6B35; font-family: 'Bebas Neue'; letter-spacing: 1px;">TREINO INTELIGENTE ATUAL</h5>
+                        </div>
+                        <div style="color: #e0e0e0; font-size: 0.95rem; line-height: 1.6;">
+                            {{ cronograma_ativo | safe }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if dieta_atual %}
+                <div class="card card-fit mb-4" style="border: 1px solid #28a745; background: rgba(40, 167, 69, 0.05);">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <i class="bi bi-egg-fried" style="color: #28a745; font-size: 1.5rem;"></i>
+                            <h5 class="mb-0" style="color: #28a745; font-family: 'Bebas Neue'; letter-spacing: 1px;">ÚLTIMA ANÁLISE NUTRICIONAL</h5>
+                        </div>
+                        <div style="color: #e0e0e0; font-size: 0.95rem; line-height: 1.6;">
+                            {{ dieta_atual | safe }}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="card h-100 p-0 overflow-hidden">
+                    <div class="p-4 border-bottom border-secondary border-opacity-10 d-flex justify-content-between align-items-center">
+                        <span class="stat-label mb-0 fs-6">CRONOGRAMA ATIVO</span>
+                        <i class="bi bi-calendar4-week text-secondary"></i>
+                    </div>
+
+                    {% if cronograma_ativo %}
+                    <div class="card card-fit mb-4 border-warning" style="border-left: 4px solid #F7931E;">
+                        <div class="card-body">
+                            <h5 class="card-title text-warning"><i class="bi bi-robot"></i> Estratégia da IA</h5>
+                            <div style="color: #ddd; font-size: 0.9rem;">
+                                {{ cronograma_ativo | safe }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="table-responsive">
+                        <table class="table-fitness">
+                            <thead>
+                                <tr>
+                                    <th>Data</th>
+                                    <th>Exercício</th>
+                                    <th>Grupo</th>
+                                    <th>Intensidade</th>
+                                    <th class="text-end">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for treino in lista %}
+                                <tr>
+                                    <td style="opacity: 0.7;">{{ treino['data_treino'] }}</td>
+                                    <td style="color: white; font-weight: 500;">{{ treino['exercicio'] }}</td>
+                                    <td>{{ treino['grupo'] }}</td>
+                                    <td>
+                                        {% if 'Alta' in treino['intensidade'] %}
+                                            <span class="badge-intensity badge-alta">ALTA 🔥</span>
+                                        {% else %}
+                                            <span class="badge-intensity badge-baixa">{{ treino['intensidade'] }}</span>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-end">
+                                        {% if treino['status'] != 'Concluído' %}
+                                        <a href="/concluir/{{ treino['id'] }}" class="btn btn-sm btn-outline-success me-2" style="border:none;"><i class="bi bi-check-circle-fill"></i></a>
+                                        {% else %}
+                                        <span class="text-success small me-2"><i class="bi bi-check-all"></i></span>
+                                        {% endif %}
+                                        <a href="/excluir/{{ treino['id'] }}" class="btn btn-sm btn-outline-danger" style="border:none;"><i class="bi bi-trash-fill"></i></a>
+                                    </td>
+                                </tr>
+                                {% else %}
+                                <tr><td colspan="5" class="p-3 text-center text-secondary empty-trainings">Sem treinos. Use a IA para começar.</td></tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="d-flex flex-column gap-4 h-100">
+                    <div class="card card-compact">
+                        <div class="stat-label mb-2">ESTADO DO SISTEMA</div>
+                        <div class="d-flex align-items-center gap-3 mb-3">
+                            <div class="stat-icon" style="width: 34px; height: 34px; margin: 0;"><i class="bi bi-activity"></i></div>
+                            <div>
+                                <div class="text-white small fw-bold">FitCoach AI</div>
+                                <div class="text-success small" style="font-size: 0.7rem;">● Online</div>
+                            </div>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="stat-icon" style="width: 34px; height: 34px; margin: 0;"><i class="bi bi-person-bounding-box"></i></div>
+                            <div>
+                                <div class="text-white small fw-bold">Objetivo</div>
+                                <div class="text-secondary small" style="font-size: 0.7rem;">{{ perfil['objetivo'] if perfil else 'Não definido' }}</div>
+                            </div>
+                        </div>
+                    </div>
+</div>
+        </div>
+    </main>
+</div>
+
+<div id="ai-widget">
+    <button id="ai-btn" onclick="toggleChat()"><i class="bi bi-chat-dots-fill"></i></button>
+    <div id="ai-window" class="d-none">
+        <div class="ai-header">
+            <span>FITCOACH AI</span>
+            <button onclick="toggleChat()" style="background:none; border:none; color:white; font-size:1.5rem;">&times;</button>
+        </div>
+        <div id="ai-messages" style="flex:1; padding:20px; overflow-y:auto; color:#ccc;">
+            <div class="ai-msg bot">Pronto para treinar? Como posso ajudar hoje?</div>
+        </div>
+        <div class="ai-input-area" style="padding:15px; background:#111; border-top:1px solid #333; display:flex; gap:10px;">
+            <input type="text" id="user-input" placeholder="Comando..." onkeypress="handleEnter(event)" style="flex:1; padding:10px; background:#222; border:none; color:white; border-radius:8px;">
+            <button onclick="enviarMensagem()" style="background:var(--primary-gradient); border:none; padding:0 15px; border-radius:8px; color:white;"><i class="bi bi-send-fill"></i></button>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalPerfil" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">CALIBRAR ATLETA</h5>{% if perfil %}<button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>{% endif %}</div>
+            <div class="modal-body">
+                <form action="/salvar_perfil" method="POST">
+                    <div class="row"><div class="col-6 mb-3"><label>Idade</label><input type="number" name="idade" class="form-control" value="{{ perfil['idade'] if perfil else '' }}" required></div><div class="col-6 mb-3"><label>Gênero</label><select name="genero" class="form-select"><option value="Masculino" {% if perfil and perfil['genero'] == 'Masculino' %}selected{% endif %}>Masculino</option><option value="Feminino" {% if perfil and perfil['genero'] == 'Feminino' %}selected{% endif %}>Feminino</option></select></div></div>
+                    <div class="row"><div class="col-6 mb-3"><label>Peso (kg)</label><input type="number" step="0.1" name="peso" class="form-control" value="{{ perfil['peso'] if perfil else '' }}" required></div><div class="col-6 mb-3"><label>Altura (cm)</label><input type="number" name="altura" class="form-control" value="{{ perfil['altura'] if perfil else '' }}" required></div></div>
+                    <div class="mb-3"><label>Objetivo</label><select name="objetivo" class="form-select"><option value="Emagrecimento" {% if perfil and perfil['objetivo'] == 'Emagrecimento' %}selected{% endif %}>Emagrecimento</option><option value="Hipertrofia" {% if perfil and perfil['objetivo'] == 'Hipertrofia' %}selected{% endif %}>Hipertrofia</option><option value="Definição" {% if perfil and perfil['objetivo'] == 'Definição' %}selected{% endif %}>Definição</option></select></div>
+                    <div class="mb-4"><label>Nível Atividade</label><select name="nivel" class="form-select"><option value="Sedentário">Sedentário</option><option value="Levemente Ativo">Levemente Ativo</option><option value="Muito Ativo">Muito Ativo</option></select></div>
+                    <button type="submit" class="btn-primary-gradient w-100">SALVAR E ANALISAR</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="modalAdicionar" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">NOVO REGISTRO</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><form action="/adicionar" method="POST"><div class="modal-body"><div class="mb-3"><label>Exercício</label><input type="text" name="exercicio" class="form-control" required></div><div class="mb-3"><label>Data</label><input type="date" name="data" class="form-control"></div><div class="row"><div class="col-6 mb-3"><label>Grupo</label><select name="grupo" class="form-select"><option>Pernas</option><option>Peito</option><option>Costas</option><option>Ombros</option><option>Bíceps/Tríceps</option><option>Cardio</option></select></div><div class="col-6 mb-3"><label>Intensidade</label><select name="intensidade" class="form-select"><option>Baixa</option><option>Média</option><option>Alta 🔥</option></select></div></div></div><div class="modal-footer"><button type="submit" class="btn-primary-gradient w-100">SALVAR</button></div></form></div></div></div>
+
+<div class="modal fade" id="modalNutricao" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">NUTRIÇÃO AI VISION</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body text-center"><p class="text-secondary small mb-3">Envie uma foto do seu prato.</p><div id="preview-container" style="background:#000; border:1px dashed #333; margin-bottom:15px; height:200px; display:flex; align-items:center; justify-content:center; border-radius:10px;"><span class="text-secondary small" id="preview-placeholder">Preview</span><img id="preview-img" src="" style="max-height:100%; display:none; border-radius:8px;"></div><input type="file" id="food-image-input" accept="image/*" style="display: none;" onchange="previewImage(event)"><div class="d-grid gap-2"><button class="btn-outline mb-2" onclick="document.getElementById('food-image-input').click()" style="justify-content:center;">SELECIONAR FOTO</button><button id="btn-analisar-food" class="btn-primary-gradient w-100" onclick="analisarComida()" disabled>ANALISAR</button></div><div id="nutri-loading" class="mt-3 d-none text-warning small">Processando...</div><div id="nutri-result" class="mt-3 text-start bg-dark p-3 border-start border-warning border-3" style="display:none; border-radius:8px;"></div></div></div></div></div>
+
+<div class="modal fade" id="modalTutorial" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content"><div class="modal-header"><h5 class="modal-title">TUTORIAL</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div><div class="modal-body tutorial-pro"><div class="mb-3">
+    <p class="mb-2" style="opacity:.85">
+      Este painel foi feito para você <strong>criar, acompanhar e evoluir seus treinos</strong> com apoio da IA.
+      Abaixo está o passo a passo completo, com boas práticas e exemplos.
+    </p>
+    <div class="alert alert-warning py-2 mb-0" role="alert" style="background: rgba(255,149,0,.08); border: 1px solid rgba(255,149,0,.25); color: rgba(255,255,255,.9);">
+      <strong>Importante:</strong> para a IA gerar o treino, comece sua mensagem com o comando <code style="color:#FFA63D;">Gere</code>.
+    </div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-12 col-lg-6">
+      <div class="tcard">
+        <div class="tcard-h">1) Configure seu Perfil (base da IA)</div>
+        <ol class="tlist mb-0">
+          <li>Abra <strong>Meu Perfil</strong> no menu lateral.</li>
+          <li>Preencha seus dados (peso, altura, objetivo, nível, limitações/lesões).</li>
+          <li>Salve. A IA usa isso para ajustar volume, intensidade e progressão.</li>
+        </ol>
+        <div class="tmini mt-2">Dica: quanto mais completo o perfil, mais preciso o treino.</div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="tcard">
+        <div class="tcard-h">2) Gere seu primeiro treino com a IA</div>
+        <ol class="tlist mb-0">
+          <li>Abra o <strong>Chat da IA</strong> no painel.</li>
+          <li>Escreva uma mensagem começando com <code>Gere</code>.</li>
+          <li>Inclua detalhes úteis (dias/semana, tempo por treino, foco, equipamentos).</li>
+          <li>A IA vai responder com um treino. Se quiser, refine pedindo ajustes.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="tcard">
+        <div class="tcard-h">Exemplos prontos (copie e cole)</div>
+        <div class="row g-3">
+          <div class="col-12 col-lg-6">
+            <div class="tex">
+<pre class="mb-0"><code>Gere um treino de hipertrofia 4x na semana.
+Tenho 60 min por treino, academia completa.
+Foco: peito e costas. Sou intermediário.</code></pre>
+            </div>
+          </div>
+          <div class="col-12 col-lg-6">
+            <div class="tex">
+<pre class="mb-0"><code>Gere um treino para emagrecimento 3x na semana.
+Tenho 40 min por treino, halteres e banco.
+Inclua cardio ao final e intensidade moderada.</code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="tmini mt-2">
+          Para ajustes: “Aumente volume de pernas”, “Troque supino por variação com halteres”, “Deixe mais leve (dor no ombro)”.
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="tcard">
+        <div class="tcard-h">3) Acompanhe seus treinos</div>
+        <ul class="tlist mb-0">
+          <li>Os treinos gerados/registrados aparecem na tabela <strong>Data • Exercício • Grupo • Intensidade</strong>.</li>
+          <li>O quadro de métricas mostra <strong>Total Sessões</strong>, <strong>Concluídos</strong> e <strong>Alta Intensidade</strong>.</li>
+          <li>Se estiver “Sem treinos”, gere o primeiro usando <code>Gere</code>.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="tcard">
+        <div class="tcard-h">4) Use as Ações (organização)</div>
+        <ul class="tlist mb-0">
+          <li>Use <strong>Ações</strong> para administrar seus registros (ex.: marcar como concluído/editar/excluir, conforme disponível no painel).</li>
+          <li>Mantenha consistência: registre sempre que treinar — isso melhora seus relatórios e recomendações.</li>
+        </ul>
+        <div class="tmini mt-2">Se algum botão não aparecer, normalmente é porque ainda não há registros suficientes.</div>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="tcard">
+        <div class="tcard-h">5) Nutrição / Macros (quando disponível)</div>
+        <ul class="tlist mb-0">
+          <li>Use a área de <strong>Nutrição AI</strong> para estimar macros/refeições.</li>
+          <li>Informe objetivo (cut/bulk), preferências e restrições.</li>
+          <li>Peça lista de alimentos e porções para bater proteínas e calorias.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+      <div class="tcard">
+        <div class="tcard-h">6) Relatórios</div>
+        <ul class="tlist mb-0">
+          <li>Use o botão <strong>Relatório PDF</strong> para gerar/baixar um resumo do seu progresso.</li>
+          <li>Quanto mais treinos registrados, mais completo o relatório.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <div class="tcard">
+        <div class="tcard-h">Boas práticas para treinos melhores</div>
+        <ul class="tlist mb-0">
+          <li>Seja específico: dias, tempo, equipamentos, foco muscular e histórico.</li>
+          <li>Informe dores/lesões e exercícios proibidos.</li>
+          <li>Peça progressão: “Aumente carga ou repetições semana a semana”.</li>
+          <li>Após 1–2 semanas, peça revisão: “Ajuste o treino com base no meu desempenho”.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-12">
+      <p class="mb-0" style="opacity:.75; font-size:.95rem;">
+        Se quiser, eu posso personalizar este tutorial com o <strong>fluxo exato</strong> dos seus botões (Ações) e telas,
+        mantendo tudo estável — é só me dizer quais ações aparecem aí para você.
+      </p>
+    </div>
+  </div></div></div></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    // Inicia modal de perfil se vazio
+    document.addEventListener("DOMContentLoaded", function() { {% if not perfil %} new bootstrap.Modal(document.getElementById('modalPerfil')).show(); {% endif %} });
+    
+    // Funcao auxiliar para abrir modais da sidebar
+    function openModal(id) { new bootstrap.Modal(document.getElementById(id)).show(); }
+
+    // Grafico atualizado com cores do tema (Laranja)
+    const ctx = document.getElementById('graficoMusculos');
+    const labels = {{ labels | tojson }};
+    const data = {{ valores | tojson }};
+    if (labels.length > 0) {
+        new Chart(ctx, { type: 'doughnut', data: { labels: labels, datasets: [{ data: data, backgroundColor: ['#FF6B35', '#F7931E', '#FFFFFF', '#333333', '#555555', '#1A1A1A'], borderColor: '#151515', borderWidth: 2 }] }, options: { plugins: { legend: { display: false } }, cutout: '75%', responsive: true, maintainAspectRatio: false } });
+    }
+
+    
+
+    // Mostra KPI útil quando não há dados suficientes pro gráfico
+    try {
+        const kpi = document.getElementById('kpiResumo');
+        const canvasEl = document.getElementById('graficoMusculos');
+        if (Array.isArray(labels) && labels.length === 0) {
+            if (canvasEl) canvasEl.style.display = 'none';
+            if (kpi) kpi.classList.remove('d-none');
+        } else {
+            if (kpi) kpi.classList.add('d-none');
+            if (canvasEl) canvasEl.style.display = '';
+        }
+    } catch(e) {}
+// Lógica do Chat
+    function toggleChat() { document.getElementById('ai-window').classList.toggle('d-none'); }
+    function handleEnter(e) { if (e.key === 'Enter') enviarMensagem(); }
+    async function enviarMensagem() {
+        const input = document.getElementById('user-input'); const msg = input.value.trim(); const chatBox = document.getElementById('ai-messages');
+        if (!msg) return;
+        chatBox.innerHTML += `<div class="ai-msg user">${msg}</div>`; input.value = ''; chatBox.scrollTop = chatBox.scrollHeight;
+        const loadingId = 'loading-' + Date.now();
+        chatBox.innerHTML += `<div class="ai-msg bot" id="${loadingId}">...</div>`; chatBox.scrollTop = chatBox.scrollHeight;
+        try { const response = await fetch('/api/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ msg: msg }) }); const data = await response.json(); document.getElementById(loadingId).innerHTML = data.resposta; if (data.acao === 'reload') { setTimeout(() => { location.reload(); }, 2000); } } catch (error) { document.getElementById(loadingId).innerText = "Erro."; }
+    }
+
+    // Lógica da Nutrição
+    function previewImage(event) { const input = event.target; const preview = document.getElementById('preview-img'); const placeholder = document.getElementById('preview-placeholder'); const btnAnalisar = document.getElementById('btn-analisar-food'); if (input.files && input.files[0]) { const reader = new FileReader(); reader.onload = function(e) { preview.src = e.target.result; preview.style.display = 'block'; placeholder.style.display = 'none'; btnAnalisar.disabled = false; }; reader.readAsDataURL(input.files[0]); } }
+    async function analisarComida() { const input = document.getElementById('food-image-input'); const loading = document.getElementById('nutri-loading'); const resultDiv = document.getElementById('nutri-result'); const btn = document.getElementById('btn-analisar-food'); if (!input.files[0]) return; loading.classList.remove('d-none'); resultDiv.style.display = 'none'; btn.disabled = true; const formData = new FormData(); formData.append('imagem', input.files[0]); try { const response = await fetch('/analisar_comida_ia', { method: 'POST', body: formData }); const data = await response.json(); loading.classList.add('d-none'); resultDiv.innerHTML = data.resposta.replace(/\n/g, '<br>'); resultDiv.style.display = 'block'; btn.disabled = false; } catch (error) { loading.classList.add('d-none'); resultDiv.innerText = "Erro."; resultDiv.style.display = 'block'; btn.disabled = false; } }
+</script>
+</body>
+</html>
